@@ -1,20 +1,47 @@
-from src.power import power_function
-from src.constants import SAMPLE_CONSTANT
+import pygame
+import os
+from pygamevideo import Video
 
+ 
+    
+pygame.init()
+screen = pygame.display.set_mode((1600, 1400))
+done = False
+clock = pygame.time.Clock()
 
-def main() -> None:
-    """
-    Обязательнная составляющая программ, которые сдаются. Является точкой входа в приложение
-    :return: Данная функция ничего не возвращает
-    """
+video = Video("goose_dance.mp4")
+video.play()
 
-    target, degree = map(int, input("Введите два числа разделенные пробелом: ").split(" "))
+while not done:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            done = True
+    
+    
+    video.draw_to(screen, (0, 0))
+    screen.fill((0, 0, 0))
+    # screen.blit(get_image("images/гусь1.jpeg"), (20, 20))
+    # screen.blit(get_image("images/begin.png"), (100, 100))
+    # screen.blit(get_image("images/settings.png"), (300, 300))
+    # screen.blit(get_image("images/left.png"), (500, 500))
 
-    result = power_function(target=target, power=degree)
+    pygame.display.flip()
+    clock.tick(60)
 
-    print(result)
+# class SceneBase:
+#     def __init__(self):
+#         self.next = self
 
-    print(SAMPLE_CONSTANT)
+#     def process_input(self, events):
+#         print("input")
 
-if __name__ == "__main__":
-    main()
+#     def update(self):
+#         print("update")
+
+#     def render(self, screen):
+#         print("render")
+
+#     def switch_to_scene(self, next_scene):
+#         self.next = next_scene
+
+# main()
