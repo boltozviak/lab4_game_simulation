@@ -14,8 +14,8 @@ GOOSE_POS = {
 
 COLORS = {
     'black': '#000000',
-    'red': '#ee1a0f',
-    'gray': 'gray',
+    'purple': '#B67CF4',
+    'dark_purple': '#9247e2',
     'white': '#ffffff',
 }
 
