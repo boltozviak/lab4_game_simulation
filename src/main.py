@@ -26,13 +26,13 @@ class Game:
 
         #data
 
-        # self.goose_big = Goose("holy_book", self.icons_surfs["holy_book"], 700, 500)
-        # self.goose_heal = Goose("porridge", self.icons_surfs["porridge"], 700, 600)
-        # self.goose_nazi = Goose("slotmachine", self.icons_surfs["slotmachine"], 800, 400)
-        # self.goose_london = Goose("vertushka", self.icons_surfs["vertushka"], 800, 500)
-        # self.goose_london = Goose("wine", self.icons_surfs["wine"], 800, 600)
-        self.goose_classic = Goose("new_wine_icon", self.icons_surfs["new_wine_icon"],520, 600)
-        self.all_sprites.add(self.goose_classic)
+        self.book = Goose("green_book", self.icons_surfs["green_book"], 720, 600)
+        self.porridge = Goose("green_porridge-1", self.icons_surfs["green_porridge-1"], 720, 700)
+        self.slots = Goose("green_slots-1", self.icons_surfs["green_slots-1"], 620, 600)
+        self.vert = Goose("green_vert-1", self.icons_surfs["green_vert-1"], 620, 700)
+        self.wine = Goose("green_wine-1", self.icons_surfs["green_wine-1"], 520, 700)
+        self.energetic = Goose("green_energ-1", self.icons_surfs["green_energ-1"],520, 600)
+        self.all_sprites.add(self.energetic, self.book, self.porridge, self.wine, self.slots, self.vert)
 
         #####
         self.goose_classic = Goose("classic", self.geese_surfs["classic"], 100, 350)

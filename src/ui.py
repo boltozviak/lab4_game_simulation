@@ -4,7 +4,7 @@ from src.settings import *
 class UI:
     def __init__(self, buttons, characters):
         self.display_surface = pygame.display.get_surface()
-        self.font = pygame.font.Font(None, 30)
+        self.font = pygame.font.Font("src/fonts/BLAGOVEST.ttf", 30)
         self.left = 0
         self.top = 420
         # self.buttons_for_choose = [] # add x, y for options for choose
@@ -14,7 +14,7 @@ class UI:
         self.items_sprites = pygame.sprite.Group()
 
         #control
-        self.general_options = ["attack", "feints", "inventory", "pay_a_debt"]
+        self.general_options = ["Атаковать", "Приёмы", "Инвентарь", "Отдать долг"]
         self.row_index = {"row": 0}
         self.state = "general"
 
@@ -58,7 +58,7 @@ class UI:
                 # self.attack_select()
             # case "feints"
                 # self.feints_select()
-            case "inventory":
+            case "Инвентарь":
                 self.inventory_select()
             # case "pay_debt"
                 # self.debt_payment()
