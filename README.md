@@ -4,7 +4,7 @@
 ```zsh
 #скопировать репозиторий
 git clone <repository-url>
-cd lab2_mini_CLI
+cd lab4_game_simulation
 
 #установка зависимостей
 uv sync
