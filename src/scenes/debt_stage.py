@@ -69,20 +69,6 @@ class DebtStage(Stage):
                 self.select_option()
             elif event.key == pygame.K_ESCAPE:
                 self.battle_scene.switch_to_action_select()
-        elif event.type == pygame.MOUSEBUTTONDOWN:
-            mouse_pos = pygame.mouse.get_pos()
-            for i, button in enumerate(self.buttons):
-                if button.is_hovered(mouse_pos):
-                    self.selected_index = i
-                    self.select_option()
-                    break
-        elif event.type == pygame.MOUSEMOTION:
-            mouse_pos = pygame.mouse.get_pos()
-            for i, button in enumerate(self.buttons):
-                if button.is_hovered(mouse_pos) and self.selected_index != i:
-                    self.selected_index = i
-                    self.update_buttons()
-                    break
 
     def update_buttons(self):
         for i, button in enumerate(self.buttons):

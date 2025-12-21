@@ -19,14 +19,14 @@ class ActionSelectStage(Stage):
         self.buttons.clear()
         
         actions = [
-            "1. Атаковать",
-            "2. Приёмы",
-            "3. Инвентарь",
-            "4. Отдать долг"
+            "Атаковать",
+            "Приёмы",
+            "Инвентарь",
+            "Отдать долг"
         ]
         
         for i, action in enumerate(actions):
-            x = 0
+            x = 45
             y = 490 + 55 * i
             button = Button(
                 action,
@@ -49,20 +49,6 @@ class ActionSelectStage(Stage):
                 self.update_buttons()
             elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
                 self.select_action()
-        elif event.type == pygame.MOUSEBUTTONDOWN:
-            mouse_pos = pygame.mouse.get_pos()
-            for i, button in enumerate(self.buttons):
-                if button.is_hovered(mouse_pos):
-                    self.selected_index = i
-                    self.select_action()
-                    break
-        elif event.type == pygame.MOUSEMOTION:
-            mouse_pos = pygame.mouse.get_pos()
-            for i, button in enumerate(self.buttons):
-                if button.is_hovered(mouse_pos) and self.selected_index != i:
-                    self.selected_index = i
-                    self.update_buttons()
-                    break
 
     def update_buttons(self):
         for i, button in enumerate(self.buttons):

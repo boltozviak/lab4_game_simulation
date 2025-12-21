@@ -3,8 +3,8 @@ from src.settings import SLOT_PRIZES
 
 class Inventory:
     def __init__(self, initial_debt=1000):
-        self.inventory = {item: 0 for item in SLOT_PRIZES}
-        self.money = 0
+        self.inventory = {item: 1 for item in SLOT_PRIZES}
+        self.money = 1000
         self.initial_debt = initial_debt
         self.current_debt = initial_debt
 

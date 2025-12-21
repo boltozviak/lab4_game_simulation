@@ -3,7 +3,7 @@ import random
 
 
 class Goose(pygame.sprite.Sprite):
-    def __init__(self, name, image_path, hoared_image_path, x, y, max_hp=50):
+    def __init__(self, name, image_path, hoared_image_path, x, y, max_hp=50, money_reward=0):
         super().__init__()
         self.name = name
         self.max_hp = max_hp
@@ -11,22 +11,10 @@ class Goose(pygame.sprite.Sprite):
         self.is_alive = True
         self.x = x
         self.y = y
+        self.money_reward = money_reward
         
-        if image_path:
-            try:
-                self.normal_image = pygame.image.load(image_path).convert_alpha()
-            except:
-                self.normal_image = None
-        else:
-            self.normal_image = None
-        
-        if hoared_image_path:
-            try:
-                self.hoared_image = pygame.image.load(hoared_image_path).convert_alpha()
-            except:
-                self.hoared_image = self.normal_image
-        else:
-            self.hoared_image = self.normal_image
+        self.normal_image = pygame.image.load(image_path).convert_alpha()
+        self.hoared_image = pygame.image.load(hoared_image_path).convert_alpha()
         
         if self.normal_image is None:
             self.normal_image = pygame.Surface((80, 80))
@@ -70,7 +58,7 @@ class ClassicGoose(Goose):
             "Обычный гусь", 
             "data/images/geese/classic.png",
             "data/images/geese/classic_hoared.png",
-            x, y, max_hp=150
+            x, y, max_hp=150, money_reward=100
         )
         
     def attack(self, target):
@@ -84,7 +72,7 @@ class BigGoose(Goose):
             "Большой гусь",
             "data/images/geese/big.png",
             "data/images/geese/big_hoared.png",
-            x, y, max_hp=200
+            x, y, max_hp=200, money_reward=150
         )
         
     def attack(self, target):
@@ -98,7 +86,7 @@ class HealerGoose(Goose):
             "Гусь-лекарь",
             "data/images/geese/healer.png",
             "data/images/geese/healer_hoared.png",
-            x, y, max_hp=140
+            x, y, max_hp=140, money_reward=80
         )
         
     def attack(self, target):
@@ -118,7 +106,7 @@ class LondonGoose(Goose):
             "Лондонский гусь",
             "data/images/geese/london.png",
             "data/images/geese/london_hoared.png",
-            x, y, max_hp=160
+            x, y, max_hp=160, money_reward=120
         )
         
     def attack(self, target):
@@ -132,7 +120,7 @@ class NaziGoose(Goose):
             "Нацистский гусь",
             "data/images/geese/nazi.png",
             "data/images/geese/nazi_hoared.png",
-            x, y, max_hp=180
+            x, y, max_hp=180, money_reward=150
         )
         
     def attack(self, target):

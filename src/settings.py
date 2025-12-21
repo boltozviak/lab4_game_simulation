@@ -36,10 +36,23 @@ COLORS = {
 SLOT_PRIZES = ["Энергетик", "Каша", "Кагор", "Сметана"]
 
 ITEM_EFFECTS = {
-    "Энергетик": {"type": "energy", "amount": 30},
-    "Каша": {"type": "heal", "amount": 40},
-    "Кагор": {"type": "heal", "amount": 20, "energy": 15},
-    "Сметана": {"type": "heal", "amount": 60},
+    "Энергетик": {"type": "energy", "amount": 50},
+    "Каша": {"type": "heal", "amount": 60},
+    "Кагор": {"type": "resurrect"},
+    "Сметана": {"type": "cleanse"},
+}
+
+ITEM_IMAGES = {
+    "Энергетик": "data/images/items/green_energ-1.png",
+    "Каша": "data/images/items/green_porridge-1.png",
+    "Кагор": "data/images/items/green_wine-1.png",
+    "Сметана": "data/images/items/smetana.png",
+}
+
+ABILITY_IMAGES = {
+    "unique_gambler": "data/images/items/green_vert-1.png",
+    "unique_priest": "data/images/items/green_book.png",
+    "slots": "data/images/items/green_slots-1.png",
 }
 
 

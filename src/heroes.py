@@ -3,8 +3,8 @@ import random
 
 
 class Gambler(Character):
-    def __init__(self, name, image_path, hoared_image_path, x, y, max_hp=120, max_energy=60, use_topleft=False):
-        super().__init__(name, image_path, hoared_image_path, x, y, max_hp, max_energy, use_topleft)
+    def __init__(self, name, image_path, hoared_image_path, beaten_image_path, x, y, max_hp=120, max_energy=60):
+        super().__init__(name, image_path, hoared_image_path, beaten_image_path, x, y, max_hp, max_energy)
 
     def unique_ability(self, targets):
         energy_cost = 30
@@ -24,8 +24,8 @@ class Gambler(Character):
 
     
 class Priest(Character):
-    def __init__(self, name, image_path, hoared_image_path, x, y, max_hp=100, max_energy=80, use_topleft=False):
-        super().__init__(name, image_path, hoared_image_path, x, y, max_hp, max_energy, use_topleft)
+    def __init__(self, name, image_path, hoared_image_path, beaten_image_path, x, y, max_hp=100, max_energy=80):
+        super().__init__(name, image_path, hoared_image_path, beaten_image_path, x, y, max_hp, max_energy)
 
     def unique_ability(self, targets):
         energy_cost = 35

@@ -1,4 +1,5 @@
 import pygame
+import sys
 import random
 from src.base_classes.scene import Scene
 from src.settings import COLORS, GOOSE_POSITIONS, ITEM_EFFECTS, WINDOW_WIDTH, WINDOW_HEIGHT
@@ -21,11 +22,8 @@ class BattleScene(Scene):
         self.geese = []
         self.turn_counter = 0
         self.current_character_index = 0
-        
-        try:
-            self.background = pygame.image.load("data/images/other/bg.png").convert()
-        except:
-            self.background = None
+        self.background = pygame.image.load("data/images/other/bg.png").convert()
+        self.floor_image = pygame.image.load("data/images/other/floor.png").convert_alpha()
         
         self.current_stage = None
         self.action_select_stage = ActionSelectStage(self)
@@ -37,9 +35,14 @@ class BattleScene(Scene):
         self.game_over = False
         self.victory = False
         self.selected_ability = None
+        self.game_over_timer = 0
+        self.action_delay = 0
         
         self.message_text = ""
         self.message_timer = 0
+        
+        self.action_delay = 0
+        self.pending_action = None
         
         self.setup_battle()
         self.switch_to_action_select()
@@ -67,60 +70,66 @@ class BattleScene(Scene):
 
     def next_character(self):
         self.heroes[self.current_character_index].set_selected(False)
-        
         self.current_character_index += 1
-        
         if self.current_character_index >= len(self.heroes):
             self.current_character_index = 0
             self.enemy_turn()
+        elif not self.heroes[self.current_character_index].is_alive:
+            self.next_character()
         else:
-            if not self.heroes[self.current_character_index].is_alive:
-                self.next_character()
-            else:
-                self.switch_to_action_select()
+            self.switch_to_action_select()
 
     def enemy_turn(self):
+        self.action_delay = 90
+        self.pending_action = self.enemy_turn_internal
+    def enemy_turn_internal(self):
         healers = [g for g in self.geese if isinstance(g, HealerGoose) and g.is_alive]
         for healer in healers:
             allies = [g for g in self.geese if g.is_alive]
             if len(allies) > 1:
                 healer.heal_allies(allies)
                 self.show_message(f"{healer.name} лечит союзников!")
-        
         alive_geese = [g for g in self.geese if g.is_alive]
-        for goose in alive_geese:
-            alive_heroes = [h for h in self.heroes if h.is_alive]
-            if alive_heroes:
-                target = random.choice(alive_heroes)
-                damage = goose.attack(target)
-                self.show_message(f"{goose.name} атакует {target.name} и наносит {damage} урона!")
-        
+        self.process_goose_attacks(alive_geese, 0)
+    
+    def process_goose_attacks(self, geese_list, index):
+        if index >= len(geese_list):
+            self.finalize_enemy_turn()
+            return
+        goose = geese_list[index]
+        alive_heroes = [h for h in self.heroes if h.is_alive]
+        if alive_heroes:
+            target = random.choice(alive_heroes)
+            damage = goose.attack(target)
+            self.show_message(f"{goose.name} атакует {target.name} и наносит {damage} урона!")
+        self.action_delay = 90
+        self.pending_action = lambda: self.process_goose_attacks(geese_list, index + 1)
+    
+    def finalize_enemy_turn(self):
         if not any(h.is_alive for h in self.heroes):
             self.game_over = True
+            self.game_over_timer = 300
             self.show_message("Поражение! Все персонажи погибли.")
             return
-        
         self.turn_counter += 1
-        
         if self.turn_counter % 2 == 0:
             self.spawn_goose()
-        
         for hero in self.heroes:
             if hero.is_alive:
                 hero.on_start()
-        
-        self.switch_to_action_select()
+        self.action_delay = 60
+        self.pending_action = self.switch_to_action_select
 
     def execute_attack(self, target):
         current_char = self.get_current_character()
         damage = current_char.attack(target)
         self.show_message(f"{current_char.name} атакует {target.name} и наносит {damage} урона!")
-        
         if not target.is_alive:
-            self.show_message(f"{target.name} повержен!")
+            money = target.money_reward
+            InventoryState().inventory.add_money(money)
+            self.show_message(f"{target.name} повержен! +{money} руб.")
             self.geese.remove(target)
             self.all_sprites.remove(target)
-        
         self.next_character()
 
     def execute_ability(self, target):
@@ -134,7 +143,9 @@ class BattleScene(Scene):
             
             for goose in alive_geese[:]:
                 if not goose.is_alive:
-                    self.show_message(f"{goose.name} повержен!")
+                    money = goose.money_reward
+                    InventoryState().inventory.add_money(money)
+                    self.show_message(f"{goose.name} повержен! +{money} руб.")
                     self.geese.remove(goose)
                     self.all_sprites.remove(goose)
         
@@ -172,15 +183,36 @@ class BattleScene(Scene):
         current_char = self.get_current_character()
         
         if effect.get("type") == "heal":
+            if not current_char.is_alive:
+                self.show_message(f"{current_char.name} мертв! Используйте Кагор для воскрешения.")
+                inventory.add_item(item_name)
+                return
             healed = current_char.heal(effect["amount"])
             self.show_message(f"{current_char.name} восстановил {healed} HP!")
-            
-            if "energy" in effect:
-                current_char.restore_energy(effect["energy"])
-                self.show_message(f"{current_char.name} восстановил {effect['energy']} энергии!")
         elif effect.get("type") == "energy":
+            if not current_char.is_alive:
+                self.show_message(f"{current_char.name} мертв! Используйте Кагор для воскрешения.")
+                inventory.add_item(item_name)
+                return
             current_char.restore_energy(effect["amount"])
             self.show_message(f"{current_char.name} восстановил {effect['amount']} энергии!")
+        elif effect.get("type") == "cleanse":
+            if not current_char.is_alive:
+                self.show_message(f"{current_char.name} мертв! Используйте Кагор для воскрешения.")
+                inventory.add_item(item_name)
+                return
+            current_char.status_effects.clear()
+            self.show_message(f"{current_char.name} снял все статус-эффекты!")
+        elif effect.get("type") == "resurrect":
+            if current_char.is_alive:
+                self.show_message(f"{current_char.name} уже жив!")
+                inventory.add_item(item_name)
+                return
+            current_char.curr_hp = current_char.max_hp
+            current_char.curr_energy = current_char.max_energy
+            current_char.is_alive = True
+            current_char.image = current_char.normal_image
+            self.show_message(f"{current_char.name} воскрешён с полным здоровьем и энергией!")
         
         self.next_character()
 
@@ -192,11 +224,27 @@ class BattleScene(Scene):
         for goose in self.geese:
             goose.set_selected(False)
         
+        alive_geese = [g for g in self.geese if g.is_alive]
+        if not alive_geese:
+            self.show_message("На поле нет врагов! Герои восстанавливают здоровье.")
+            for hero in self.heroes:
+                if hero.is_alive:
+                    healed = hero.heal(30)
+                    if healed > 0:
+                        self.show_message(f"{hero.name} восстановил {healed} HP!")
+            self.action_delay = 120
+            self.pending_action = self.skip_to_enemy_turn
+            return
+        
         current_char = self.get_current_character()
         current_char.set_selected(True)
         
         self.action_select_stage.restart()
         self.current_stage = self.action_select_stage
+    
+    def skip_to_enemy_turn(self):
+        self.current_character_index = 0
+        self.enemy_turn()
 
     def switch_to_target_select(self, action_type):
         self.target_select_stage = TargetSelectStage(self, action_type)
@@ -217,15 +265,31 @@ class BattleScene(Scene):
     def win_game(self):
         self.victory = True
         self.game_over = True
+        self.game_over_timer = 300
         self.show_message("Победа! Долг погашен!")
 
     def other_events(self, event):
+        if self.action_delay > 0:
+            return
         if self.current_stage:
             self.current_stage.other_events(event)
 
     def update(self):
         if self.message_timer > 0:
             self.message_timer -= 1
+        
+        if self.action_delay > 0:
+            self.action_delay -= 1
+            if self.action_delay == 0 and self.pending_action:
+                action = self.pending_action
+                self.pending_action = None
+                action()
+        
+        if self.game_over and self.game_over_timer > 0:
+            self.game_over_timer -= 1
+            if self.game_over_timer == 0:
+                pygame.quit()
+                sys.exit()
 
     def render(self, screen):
         if self.background:
@@ -234,19 +298,22 @@ class BattleScene(Scene):
             screen.fill((40, 40, 60))
         
         for hero in self.heroes:
-            if hero.is_alive:
-                screen.blit(hero.image, hero.rect)
-                
-                hp_text = Text(f"HP: {hero.curr_hp}/{hero.max_hp}", 20, COLORS['white'])
-                hp_text.rect.topleft = (hero.rect.right + 10, hero.rect.top + 20)
-                screen.blit(hp_text.image, hp_text.rect)
-                
-                energy_text = Text(f"EN: {hero.curr_energy}/{hero.max_energy}", 20, COLORS['blue'])
-                energy_text.rect.topleft = (hero.rect.right + 10, hero.rect.top + 45)
-                screen.blit(energy_text.image, energy_text.rect)
+            screen.blit(hero.image, hero.rect)
+            
+            hp_text = Text(f"HP: {hero.curr_hp}/{hero.max_hp}", 20, COLORS['white'])
+            hp_text.rect.topleft = (hero.rect.right + 10, hero.rect.top + 20)
+            screen.blit(hp_text.image, hp_text.rect)
+            
+            energy_text = Text(f"EN: {hero.curr_energy}/{hero.max_energy}", 20, COLORS['blue'])
+            energy_text.rect.topleft = (hero.rect.right + 10, hero.rect.top + 45)
+            screen.blit(energy_text.image, energy_text.rect)
         
         for goose in self.geese:
             if goose.is_alive:
+                floor_rect = self.floor_image.get_rect()
+                floor_rect.midbottom = (goose.rect.centerx, goose.rect.bottom + 10)
+                screen.blit(self.floor_image, floor_rect)
+                
                 screen.blit(goose.image, goose.rect)
                 
                 hp_text = Text(f"{goose.curr_hp}/{goose.max_hp}", 18, COLORS['white'])
@@ -255,6 +322,8 @@ class BattleScene(Scene):
         
         if self.current_stage:
             self.current_stage.render(screen)
+        
+        self.action_select_stage.all_sprites.draw(screen)
         
         if self.message_timer > 0:
             msg_window = Window((WINDOW_WIDTH - 100, 80), (0, 0, 0), (50, 10))
