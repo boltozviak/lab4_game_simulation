@@ -21,5 +21,6 @@ class Scene:
     def update(self):
         pass
 
-    def render(self):
+    def render(self, screen):
         pass
+

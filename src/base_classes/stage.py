@@ -8,3 +8,4 @@ class Stage(Scene):
     def render(self, screen):
         self.all_sprites.update()
         self.all_sprites.draw(screen)
+

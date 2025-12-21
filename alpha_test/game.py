@@ -1,7 +1,7 @@
 import pygame
 from src.settings import FPS, WINDOW_WIDTH, WINDOW_HEIGHT
 from os.path import join
-from src.base_classes.characters import Character
+from src.base_classes.character import Character
 from src.base_classes.goose import Goose
 from src.entities.audio_player import AudioPlayer
 from src.scenes.battle_scene import BattleScene

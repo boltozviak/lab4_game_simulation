@@ -1,11 +1,13 @@
+from src.settings import SLOT_PRIZES
+
+
 class Inventory:
-    def __init__(self, initial_debt = 1000):
-        self.inventory = {}
+    def __init__(self, initial_debt=1000):
+        self.inventory = {item: 0 for item in SLOT_PRIZES}
         self.money = 0
         self.initial_debt = initial_debt
         self.current_debt = initial_debt
 
-    #Для общего долга
     def add_money(self, amount):
         self.money += amount
         return self.money
@@ -22,16 +24,27 @@ class Inventory:
     def debt_paid(self):
         return self.current_debt <= 0
     
-    #Управление инвентарём
     def add_item(self, item):
-        self.inventory[item] += 1
+        if item in self.inventory:
+            self.inventory[item] += 1
+        else:
+            self.inventory[item] = 1
     
     def use_item(self, item):
-        if self.inventory[item] == 0:
+        if item not in self.inventory or self.inventory[item] == 0:
             return False
         self.inventory[item] -= 1
         return True
     
     def get_item_count(self, item):
-        return self.inventory[item]
+        return self.inventory.get(item, 0)
     
+
+class InventoryState:
+    _instance = None
+    
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+            cls._instance.inventory = Inventory(initial_debt=1000)
+        return cls._instance
