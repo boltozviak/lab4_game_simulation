@@ -3,6 +3,8 @@ from abc import ABC, abstractmethod
 import random
 from src.settings import SLOT_PRIZES
 from src.base_classes.team_resources import InventoryState
+from src.base_classes.effects import Effect
+from src.base_classes.status_effects import StatusEffectDict
 
 
 class Character(pygame.sprite.Sprite):
@@ -22,7 +24,7 @@ class Character(pygame.sprite.Sprite):
         self.max_energy = max_energy
         self.curr_energy = max_energy
 
-        self.status_effects = {}
+        self.active_effects = StatusEffectDict(owner_name=name)
         self.is_alive = True
 
     def take_damage(self, damage):
@@ -53,8 +55,20 @@ class Character(pygame.sprite.Sprite):
     def restore_energy(self, amount):
         self.curr_energy = min(self.max_energy, self.curr_energy + amount)
     
+    def add_effect(self, effect: Effect):
+        self.active_effects.add(effect)
+    
+    def has_effect(self, effect_name: str) -> bool:
+        return self.active_effects.has(effect_name)
+    
+    def apply_effects(self):
+        return self.active_effects.apply_all(self)
+    
+    def is_action_blocked(self) -> bool:
+        return self.active_effects.is_action_blocked()
+    
     def clear_effects(self):
-        self.status_effects.clear()
+        self.active_effects.clear()
     
     def revive(self):
         if self.is_alive:
@@ -62,18 +76,9 @@ class Character(pygame.sprite.Sprite):
         self.is_alive = True
         self.curr_hp = self.max_hp
         self.curr_energy = self.max_energy
-        self.status_effects.clear()
+        self.clear_effects()
         self.image = self.normal_image
         return True
-
-    def add_effect(self, effect, duration):
-        self.status_effects[effect] = duration
-
-    def update_effect(self):
-        for effect in list(self.status_effects):
-            self.status_effects[effect] -= 1
-            if self.status_effects[effect] <= 0:
-                del self.status_effects[effect]
     
     def spin_slots(self):
         energy_cost = 25
@@ -96,6 +101,7 @@ class Character(pygame.sprite.Sprite):
         pass
 
     def on_start(self):
+        self.apply_effects()
         self.restore_energy(10)
     
     def set_selected(self, selected=True):

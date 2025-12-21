@@ -41,11 +41,11 @@ class ActionSelectStage(Stage):
 
     def other_events(self, event):
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_UP or event.key == pygame.K_w:
-                self.selected_index = (self.selected_index - 1) % len(self.buttons)
-                self.update_buttons()
-            elif event.key == pygame.K_DOWN or event.key == pygame.K_s:
+            if event.key == pygame.K_UP:
                 self.selected_index = (self.selected_index + 1) % len(self.buttons)
+                self.update_buttons()
+            elif event.key == pygame.K_DOWN:
+                self.selected_index = (self.selected_index - 1) % len(self.buttons)
                 self.update_buttons()
             elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
                 self.select_action()

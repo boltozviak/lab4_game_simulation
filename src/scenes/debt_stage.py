@@ -59,16 +59,16 @@ class DebtStage(Stage):
 
     def other_events(self, event):
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_UP or event.key == pygame.K_w:
-                self.selected_index = (self.selected_index - 1) % len(self.buttons)
-                self.update_buttons()
-            elif event.key == pygame.K_DOWN or event.key == pygame.K_s:
+            if event.key == pygame.K_UP:
                 self.selected_index = (self.selected_index + 1) % len(self.buttons)
+                self.update_buttons()
+            elif event.key == pygame.K_DOWN:
+                self.selected_index = (self.selected_index - 1) % len(self.buttons)
                 self.update_buttons()
             elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
                 self.select_option()
             elif event.key == pygame.K_ESCAPE:
-                self.battle_scene.switch_to_action_select()
+                self.battle_scene.switch_action_select()
 
     def update_buttons(self):
         for i, button in enumerate(self.buttons):
@@ -84,7 +84,7 @@ class DebtStage(Stage):
                 if inventory.pay_debt(inventory.current_debt):
                     self.battle_scene.win_game()
         elif self.selected_index == 1:
-            self.battle_scene.switch_to_action_select()
+            self.battle_scene.switch_action_select()
 
     def restart(self):
         self.selected_index = 0

@@ -1,5 +1,6 @@
 import pygame
 import random
+from src.base_classes.effects import BleedEffect, StunEffect
 
 
 class Goose(pygame.sprite.Sprite):
@@ -72,12 +73,19 @@ class BigGoose(Goose):
             "Большой гусь",
             "data/images/geese/big.png",
             "data/images/geese/big_hoared.png",
-            x, y, max_hp=200, money_reward=150
+            x, y, max_hp=150, money_reward=150
         )
         
     def attack(self, target):
         damage = random.randint(25, 35)
-        return target.take_damage(damage)
+        actual_damage = target.take_damage(damage)
+        
+        # 50% шанс оглушить цель
+        if random.random() < 0.5:
+            stun_effect = StunEffect(duration=1)
+            target.add_effect(stun_effect)
+        
+        return actual_damage
 
 
 class HealerGoose(Goose):
@@ -86,7 +94,7 @@ class HealerGoose(Goose):
             "Гусь-лекарь",
             "data/images/geese/healer.png",
             "data/images/geese/healer_hoared.png",
-            x, y, max_hp=140, money_reward=80
+            x, y, max_hp=100, money_reward=80
         )
         
     def attack(self, target):
@@ -106,12 +114,17 @@ class LondonGoose(Goose):
             "Лондонский гусь",
             "data/images/geese/london.png",
             "data/images/geese/london_hoared.png",
-            x, y, max_hp=160, money_reward=120
+            x, y, max_hp=120, money_reward=120
         )
         
     def attack(self, target):
         damage = random.randint(20, 30)
-        return target.take_damage(damage)
+        actual_damage = target.take_damage(damage)
+        if random.random() < 0.5:
+            bleed_effect = BleedEffect(duration=2, damage_per_tick=5)
+            target.add_effect(bleed_effect)
+        
+        return actual_damage
 
 
 class NaziGoose(Goose):
@@ -120,7 +133,7 @@ class NaziGoose(Goose):
             "Нацистский гусь",
             "data/images/geese/nazi.png",
             "data/images/geese/nazi_hoared.png",
-            x, y, max_hp=180, money_reward=150
+            x, y, max_hp=150, money_reward=150
         )
         
     def attack(self, target):

@@ -40,7 +40,7 @@ def game():
                 running = False
             elif event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
-                    battle_scene.switch_to_action_select()
+                    battle_scene.switch_action_select()
                 elif event.key == pygame.K_d:
                     audio_player.change_ost(event)
 

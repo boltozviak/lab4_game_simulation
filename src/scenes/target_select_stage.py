@@ -43,7 +43,7 @@ class TargetSelectStage(Stage):
             elif event.key == pygame.K_ESCAPE:
                 for goose in self.targets:
                     goose.set_selected(False)
-                self.battle_scene.switch_to_action_select()
+                self.battle_scene.switch_action_select()
 
     def select_target(self):
         if not self.targets or self.selected_index >= len(self.targets):

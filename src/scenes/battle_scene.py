@@ -24,6 +24,49 @@ class BattleScene(Scene):
         self.current_character_index = 0
         self.background = pygame.image.load("data/images/other/bg.png").convert()
         self.floor_image = pygame.image.load("data/images/other/floor.png").convert_alpha()
+
+        # Иконки статус-эффектов (рисуем под HP/EN у героев)
+        self._effect_icon_size = (26, 26)
+        self._effect_icon_padding = 6
+        self._effect_icons = {
+            "bleed": pygame.transform.smoothscale(
+                pygame.image.load("data/images/attacks/bleed.png").convert_alpha(),
+                self._effect_icon_size,
+            ),
+            "regeneration": pygame.transform.smoothscale(
+                pygame.image.load("data/images/attacks/heal.png").convert_alpha(),
+                self._effect_icon_size,
+            ),
+            "stun": pygame.transform.smoothscale(
+                pygame.image.load("data/images/attacks/stun.png").convert_alpha(),
+                self._effect_icon_size,
+            ),
+        }
+
+        # Бары HP/EN (рамка как "изображение", заполнение рисуем поверх)
+        self._bar_size = (140, 12)
+        self._bar_border_radius = 3
+        self._bar_inner_padding = 2
+        self._bar_bg_color = pygame.Color(25, 25, 25, 220)
+        self._bar_border_color = pygame.Color(COLORS["white"])
+        self._hp_bar_fill_color = pygame.Color(COLORS["red"])
+        self._en_bar_fill_color = pygame.Color(COLORS["blue"])
+
+        self._bar_frame_image = pygame.Surface(self._bar_size, pygame.SRCALPHA)
+        self._bar_frame_image.fill((0, 0, 0, 0))
+        pygame.draw.rect(
+            self._bar_frame_image,
+            self._bar_bg_color,
+            self._bar_frame_image.get_rect(),
+            border_radius=self._bar_border_radius,
+        )
+        pygame.draw.rect(
+            self._bar_frame_image,
+            self._bar_border_color,
+            self._bar_frame_image.get_rect(),
+            width=2,
+            border_radius=self._bar_border_radius,
+        )
         
         self.current_stage = None
         self.action_select_stage = ActionSelectStage(self)
@@ -44,13 +87,71 @@ class BattleScene(Scene):
         self.action_delay = 0
         self.pending_action = None
         
-        self.setup_battle()
-        self.switch_to_action_select()
+        self.begin_battle()
+        self.switch_action_select()
 
-    def setup_battle(self):
+    def _render_bar(self, screen, x, y, fraction: float, fill_color: pygame.Color):
+        """Рисует бар с рамкой и заполнением."""
+        fraction = max(0.0, min(1.0, float(fraction)))
+
+        # Рамка/фон как "изображение"
+        screen.blit(self._bar_frame_image, (x, y))
+
+        # Заполнение
+        inner_x = x + self._bar_inner_padding
+        inner_y = y + self._bar_inner_padding
+        inner_w = self._bar_size[0] - 2 * self._bar_inner_padding
+        inner_h = self._bar_size[1] - 2 * self._bar_inner_padding
+
+        fill_w = int(inner_w * fraction)
+        if fill_w <= 0:
+            return
+
+        pygame.draw.rect(
+            screen,
+            fill_color,
+            pygame.Rect(inner_x, inner_y, fill_w, inner_h),
+            border_radius=max(0, self._bar_border_radius - 1),
+        )
+
+    def _render_hero_effects(self, hero, screen):
+        """Рисует активные эффекты героя под надписями HP/EN."""
+        if not hero.is_alive:
+            return
+
+        effects_info = hero.active_effects.get_display_info()
+        if not effects_info:
+            return
+
+        base_x = hero.rect.right + 10
+        base_y = hero.rect.top + 88  # ниже строк HP/EN и баров
+
+        shown = 0
+        for effect in effects_info:
+            effect_name = effect.get("name")
+            if effect_name not in self._effect_icons:
+                continue
+
+            icon = self._effect_icons[effect_name]
+            icon_x = base_x + shown * (self._effect_icon_size[0] + self._effect_icon_padding)
+            icon_y = base_y
+            screen.blit(icon, (icon_x, icon_y))
+
+            # Длительность поверх иконки
+            duration = effect.get("duration")
+            if isinstance(duration, int) and duration > 0:
+                duration_text = Text(str(duration), 16, COLORS["white"])
+                duration_text.rect.center = (
+                    icon_x + self._effect_icon_size[0] - 6,
+                    icon_y + 8,
+                )
+                screen.blit(duration_text.image, duration_text.rect)
+
+            shown += 1
+
+    def begin_battle(self):
         self.spawn_goose()
         self.spawn_goose()
-        
         for hero in self.heroes:
             hero.on_start()
 
@@ -77,7 +178,7 @@ class BattleScene(Scene):
         elif not self.heroes[self.current_character_index].is_alive:
             self.next_character()
         else:
-            self.switch_to_action_select()
+            self.switch_action_select()
 
     def enemy_turn(self):
         self.action_delay = 90
@@ -118,7 +219,7 @@ class BattleScene(Scene):
             if hero.is_alive:
                 hero.on_start()
         self.action_delay = 60
-        self.pending_action = self.switch_to_action_select
+        self.pending_action = self.switch_action_select
 
     def execute_attack(self, target):
         current_char = self.get_current_character()
@@ -201,8 +302,12 @@ class BattleScene(Scene):
                 self.show_message(f"{current_char.name} мертв! Используйте Кагор для воскрешения.")
                 inventory.add_item(item_name)
                 return
-            current_char.status_effects.clear()
-            self.show_message(f"{current_char.name} снял все статус-эффекты!")
+            effects_count = len(current_char.active_effects)
+            current_char.clear_effects()
+            if effects_count > 0:
+                self.show_message(f"{current_char.name} снял {effects_count} эффект(ов)!")
+            else:
+                self.show_message(f"{current_char.name} не имеет активных эффектов!")
         elif effect.get("type") == "resurrect":
             if current_char.is_alive:
                 self.show_message(f"{current_char.name} уже жив!")
@@ -220,7 +325,7 @@ class BattleScene(Scene):
         self.message_text = message
         self.message_timer = 180
 
-    def switch_to_action_select(self):
+    def switch_action_select(self):
         for goose in self.geese:
             goose.set_selected(False)
         
@@ -238,6 +343,12 @@ class BattleScene(Scene):
         
         current_char = self.get_current_character()
         current_char.set_selected(True)
+        
+        if current_char.is_action_blocked():
+            self.show_message(f"{current_char.name} оглушён и пропускает ход!")
+            self.action_delay = 90
+            self.pending_action = self.next_character
+            return
         
         self.action_select_stage.restart()
         self.current_stage = self.action_select_stage
@@ -303,10 +414,32 @@ class BattleScene(Scene):
             hp_text = Text(f"HP: {hero.curr_hp}/{hero.max_hp}", 20, COLORS['white'])
             hp_text.rect.topleft = (hero.rect.right + 10, hero.rect.top + 20)
             screen.blit(hp_text.image, hp_text.rect)
+
+            # HP бар
+            hp_fraction = (hero.curr_hp / hero.max_hp) if hero.max_hp else 0
+            self._render_bar(
+                screen,
+                hero.rect.right + 10,
+                hero.rect.top + 42,
+                hp_fraction,
+                self._hp_bar_fill_color,
+            )
             
             energy_text = Text(f"EN: {hero.curr_energy}/{hero.max_energy}", 20, COLORS['blue'])
-            energy_text.rect.topleft = (hero.rect.right + 10, hero.rect.top + 45)
+            energy_text.rect.topleft = (hero.rect.right + 10, hero.rect.top + 58)
             screen.blit(energy_text.image, energy_text.rect)
+
+            # EN бар
+            en_fraction = (hero.curr_energy / hero.max_energy) if hero.max_energy else 0
+            self._render_bar(
+                screen,
+                hero.rect.right + 10,
+                hero.rect.top + 80,
+                en_fraction,
+                self._en_bar_fill_color,
+            )
+
+            self._render_hero_effects(hero, screen)
         
         for goose in self.geese:
             if goose.is_alive:
@@ -326,7 +459,7 @@ class BattleScene(Scene):
         self.action_select_stage.all_sprites.draw(screen)
         
         if self.message_timer > 0:
-            msg_window = Window((WINDOW_WIDTH - 100, 80), (0, 0, 0), (50, 10))
+            msg_window = Window((WINDOW_WIDTH, 80), (0, 0, 0), (0, 0))
             screen.blit(msg_window.image, msg_window.rect)
             
             msg = Text(self.message_text, 25, COLORS['white'], (60, 30))

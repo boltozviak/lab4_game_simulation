@@ -1,4 +1,5 @@
 from src.base_classes.character import Character
+from src.base_classes.effects import RegenerationEffect
 import random
 
 
@@ -33,9 +34,13 @@ class Priest(Character):
             return False
         heal_amount = 40
         total_healed = 0
+        
         for target in targets:
             if target.is_alive:
                 total_healed += target.heal(heal_amount)
+                regen_effect = RegenerationEffect(duration=3, heal_per_tick=10)
+                target.add_effect(regen_effect)
+        
         return total_healed
     
     def attack(self, target):

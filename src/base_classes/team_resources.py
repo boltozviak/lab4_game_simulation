@@ -39,7 +39,7 @@ class Inventory:
     def get_item_count(self, item):
         return self.inventory.get(item, 0)
     
-
+#попытка сделать "синглтон", т.к. инвентарь общий для всех героев
 class InventoryState:
     _instance = None
     

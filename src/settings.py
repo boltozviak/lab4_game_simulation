@@ -21,6 +21,12 @@ HERO_POSITIONS = {
 
 IMAGES_PATH = "data/images"
 
+EFFECT_DESCRIPTIONS = {
+        'stun': 'Оглушение',
+        'bleed': 'Кровотечение',
+        'regeneration': 'Регенерация'
+    }
+
 COLORS = {
     'black': '#000000',
     'purple': '#B67CF4',

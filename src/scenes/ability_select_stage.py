@@ -87,7 +87,7 @@ class AbilitySelectStage(Stage):
             elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
                 self.select_ability()
             elif event.key == pygame.K_ESCAPE:
-                self.battle_scene.switch_to_action_select()
+                self.battle_scene.switch_action_select()
 
     def update_buttons(self):
         for i, button in enumerate(self.ability_buttons):
